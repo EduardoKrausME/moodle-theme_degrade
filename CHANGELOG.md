@@ -1,5 +1,12 @@
 # Changelog
 
+## 9.8.10 - 2026-11-21
+
+- Updated editor translations, quick-start handling, Bootstrap SCSS and drawer markup.
+- Updated release metadata and added repository security documentation.
+
+**Comparison:** [9.8.9...9.8.10](https://github.com/EduardoKrausME/moodle-theme_degrade/compare/9.8.9...9.8.10)
+
 Entries below document changes verified between consecutive **published** GitHub release tags. A version-only entry identifies releases that changed no runtime files.
 
 ## 9.8.9 - 2026-11-02
