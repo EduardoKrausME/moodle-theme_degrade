@@ -101,6 +101,11 @@ function theme_degrade_compile_pages($pages, $lang, $editing) {
     $return = (object) ["pages" => [], "css" => [], "js" => []];
     $return->css["_assets/style.css"] = "/theme/degrade/_editor/model/_assets/style.css";
     $previewdataid = optional_param("dataid", false, PARAM_INT);
+    $preview = $previewdataid && has_capability("moodle/site:config", context_system::instance()) && confirm_sesskey()
+        ? data_submitted() : false;
+    if (!$preview || !isset($preview->save) || !is_array($preview->save)) {
+        $previewdataid = false;
+    }
 
     foreach ($pages as $page) {
         $info = json_decode($page->info);
@@ -123,7 +128,7 @@ function theme_degrade_compile_pages($pages, $lang, $editing) {
             $file = "/theme/degrade/_editor/model/{$page->template}/style.css";
             $localreturn->css["{$page->template}/style.css"] = $file;
 
-            if ($page->id == $previewdataid && isset($_POST["save"])) {
+            if ($previewdataid && $page->id == $previewdataid) {
                 $html = required_param("html", PARAM_RAW);
                 $css = required_param("css", PARAM_RAW);
                 if (isset($html[3])) {
@@ -131,7 +136,7 @@ function theme_degrade_compile_pages($pages, $lang, $editing) {
                     $page->html = "<div class='alert alert-warning page-editor-preview'>{$html}<style>{$css}</style></div>";
                 }
 
-                $savedata = theme_degrade_clear_params_array($_POST["save"], PARAM_RAW);
+                $savedata = theme_degrade_clear_params_array($preview->save, PARAM_RAW);
                 $info = json_decode($page->info);
                 $info->savedata = array_values($savedata);
                 $page->info = json_encode($info, JSON_PRETTY_PRINT);
@@ -189,7 +194,9 @@ function theme_degrade_compile_pages($pages, $lang, $editing) {
             }
             $localreturn->page = $page;
 
-            $cache->set($cachekey, $localreturn);
+            if (!$previewdataid) {
+                $cache->set($cachekey, $localreturn);
+            }
         }
 
         $return->pages[] = $localreturn->page;
@@ -274,8 +281,8 @@ function theme_degrade_replace_lang_by_array(&$data) {
  * @param string $data
  * @throws Exception
  */
-function theme_degrade_replace_lang_by_string($data) {
-    $stringlang = theme_degrade_get_strings_langs();
+function theme_degrade_replace_lang_by_string($data, $lang = null) {
+    $stringlang = theme_degrade_get_strings_langs($lang);
 
     preg_match_all('/lang::(\w+)/', $data, $output_data);
     foreach ($output_data[1] as $langkey) {
@@ -295,14 +302,10 @@ function theme_degrade_replace_lang_by_string($data) {
  *
  * @return array
  */
-function theme_degrade_get_strings_langs() {
+function theme_degrade_get_strings_langs($lang = null) {
     static $stringlang = [];
     if (!$stringlang) {
-        if (isset($_GET["current_language"])) {
-            $lang = $_GET["current_language"];
-        } else {
-            $lang = current_language();
-        }
+        $lang = $lang ?? optional_param("current_language", current_language(), PARAM_ALPHANUMEXT);
         require_once(__DIR__ . "/model/_assets/lang/en.php");
         if (file_exists(__DIR__ . "/model/_assets/lang/{$lang}.php")) {
             require_once(__DIR__ . "/model/_assets/lang/{$lang}.php");

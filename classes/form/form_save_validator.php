@@ -33,10 +33,14 @@ class form_save_validator {
      * Returns only valid items/rows (invalid ones are skipped), plus an error list.
      *
      * @param \stdClass $json
+     * @param array|null $save Submitted form data.
      * @return \stdClass
      */
-    public static function validate(stdClass $json): stdClass {
-        $save = $_POST["save"];
+    public static function validate(stdClass $json, ?array $save = null): stdClass {
+        if ($save === null) {
+            $submitted = data_submitted();
+            $save = isset($submitted->save) && is_array($submitted->save) ? $submitted->save : [];
+        }
         $result = [];
         $errors = [];
 

@@ -32,7 +32,15 @@ global $CFG, $DB, $PAGE, $OUTPUT;
 require_admin();
 
 $PAGE->set_context(\context_system::instance());
-$PAGE->set_url(new moodle_url("/theme/degrade/_editor/editor.php", $_GET));
+$urlparams = ["dataid" => required_param("dataid", PARAM_TEXT)];
+foreach (["delete" => PARAM_INT, "confirm" => PARAM_ALPHANUM, "template" => PARAM_TEXT,
+    "lang" => PARAM_TEXT, "local" => PARAM_TEXT, "returnurl" => PARAM_LOCALURL] as $name => $type) {
+    $value = optional_param($name, null, $type);
+    if ($value !== null) {
+        $urlparams[$name] = $value;
+    }
+}
+$PAGE->set_url(new moodle_url("/theme/degrade/_editor/editor.php", $urlparams));
 
 if (optional_param("delete", false, PARAM_INT)) {
     $dataid = required_param("dataid", PARAM_INT);
@@ -165,7 +173,7 @@ $languages = get_string_manager()->get_list_of_translations();
 <form method="post" action="<?php echo theme_degrade_actionurl("page-save") ?>" id="form-save-editor">
     <input type="hidden" name="html" id="html-body" value="<?php echo htmlentities($page->html) ?>">
     <input type="hidden" name="css" id="css-body">
-    <input type="hidden" id="editor-sesskey" value="<?php echo sesskey() ?>">
+    <input type="hidden" id="editor-sesskey" name="sesskey" value="<?php echo sesskey() ?>">
     <input type="hidden" id="editor-lang" value="<?php echo $page->lang ?>">
     <input type="hidden" id="editor-local" value="<?php echo $page->local ?>">
     <input type="hidden" id="editor-dataid" name="dataid" value="<?php echo $page->id ?>">

@@ -1,10 +1,12 @@
 <?php
 
+require_once("../../../../config.php");
 require_once("../editor-lib.php");
 
-$_GET["current_language"] = "en";
-$path = $_GET['path'];
-$path = preg_replace("/[^-a-zA-Z0-9\s]/", "", $path);
+$path = required_param("path", PARAM_ALPHANUMEXT);
+if (!preg_match("/^[a-zA-Z0-9-]+$/D", $path)) {
+    throw new invalid_parameter_exception("Invalid preview template");
+}
 
 if (file_exists(__DIR__ . "/{$path}/preview.html")) {
     header("Location: {$path}/preview.html");
@@ -20,7 +22,7 @@ if (file_exists(__DIR__ . "/{$path}/preview.html")) {
             </head>
             <body style=\"background: linear-gradient(135deg, #f9fafb, #f0f4f8);\">";
     $html = file_get_contents(__DIR__ . "/{$path}/editor.html");
-    echo theme_degrade_replace_lang_by_string($html);
+    echo theme_degrade_replace_lang_by_string($html, "en");
     echo "</body></html>";
 } else {
     echo "{$path} not found";

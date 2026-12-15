@@ -102,8 +102,9 @@ if ($action == "langedit") {
         }
 
         $info = json_decode($page->info);
-        if (isset($_POST["save"])) {
-            $info->savedata = form_save_validator::validate($info);
+        $submitted = data_submitted();
+        if (isset($submitted->save) && is_array($submitted->save)) {
+            $info->savedata = form_save_validator::validate($info, $submitted->save);
         } else {
             $info->savedata = [];
         }
@@ -130,7 +131,7 @@ if ($action == "langedit") {
         }
         die;
     } else if ($action == "page-order") {
-        $orders = theme_degrade_clear_params_array($_POST["order"], PARAM_INT);
+        $orders = required_param_array("order", PARAM_INT);
 
         $pageorder = 0;
         foreach ($orders as $pageid) {

@@ -1,5 +1,10 @@
 # Changelog
 
+## 9.8.11 - 2026-12-15 (pending release)
+
+- Restore Moodle end-of-body JavaScript in the login layout, fixing WebAuthn MFA and other AMD initialization (Boost Magnific issue #59).
+- Validate editor request parameters using Moodle APIs and prevent authorized previews from contaminating the shared frontpage cache.
+
 ## 9.8.10 - 2026-11-21
 
 - Updated editor translations, quick-start handling, Bootstrap SCSS and drawer markup.
